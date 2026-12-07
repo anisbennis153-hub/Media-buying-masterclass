@@ -21,6 +21,7 @@ const Parcours = lazy(() => import('./pages/Parcours'));
 const Guide = lazy(() => import('./pages/Guide'));
 const Exam = lazy(() => import('./pages/Exam'));
 const Practice = lazy(() => import('./pages/Practice'));
+const Toolbox = lazy(() => import('./pages/Toolbox'));
 const Flashcards = lazy(() => import('./pages/Flashcards'));
 const Gallery = lazy(() => import('./pages/Gallery'));
 const Metrics = lazy(() => import('./pages/Metrics'));
@@ -90,6 +91,7 @@ function LangShell() {
             <Route path="quiz" element={<Quizzes />} />
             <Route path="parcours" element={<Parcours />} />
             <Route path="guide" element={<Guide />} />
+            <Route path="tools" element={<Toolbox />} />
             <Route path="exam" element={<Exam />} />
             <Route path="practice" element={<Practice />} />
             <Route path="flashcards" element={<Flashcards />} />

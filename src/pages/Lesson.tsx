@@ -122,6 +122,19 @@ export default function Lesson() {
   const other = lang === 'ar' ? 'fr' : 'ar';
   const otherLabel = other === 'ar' ? d.arabic : d.french;
 
+  // arriver depuis la boîte à outils avec #b12 : on se place sur le bloc visé
+  useEffect(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const el = document.getElementById(hash);
+    if (el) {
+      el.scrollIntoView({ block: 'center' });
+      el.classList.add('is-target');
+      const t = setTimeout(() => el.classList.remove('is-target'), 2400);
+      return () => clearTimeout(t);
+    }
+  }, [lesson?.id]);
+
   const jumpTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });

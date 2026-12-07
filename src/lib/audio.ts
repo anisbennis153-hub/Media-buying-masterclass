@@ -46,6 +46,8 @@ export interface ChapterAudio {
   blocks: Record<string, Record<string, number>>;
   /** lessonId -> { blockIndex: sentences } — the fine alignment */
   sync?: Record<string, Record<string, SentenceSync[]>>;
+  /** lessonId -> where the reading of that lesson actually stops */
+  ends?: Record<string, { part: number; t: number }>;
 }
 
 export type AudioManifest = Record<Lang, Record<string, ChapterAudio>>;
@@ -84,12 +86,38 @@ export function sentenceAt(
   sync: Record<string, SentenceSync[]> | undefined, part: number, time: number,
 ): { block: string; sentence: SentenceSync } | null {
   if (!sync) return null;
-  for (const [block, rows] of Object.entries(sync)) {
-    for (const s of rows) {
+  const keys = Object.keys(sync).sort((a, b) => Number(a) - Number(b));
+  for (const block of keys) {
+    for (const s of sync[block]) {
       if (s.p === part && time >= s.t0 && time < s.t1) return { block, sentence: s };
     }
   }
   return null;
+}
+
+/** La dernière phrase prononcée dans une piste, pour une leçon donnée.
+ *
+ *  Sert à arrêter la lecture exactement à la fin du texte : sans cela, la piste
+ *  continue sur la leçon suivante alors que la page n'a plus rien à surligner.
+ */
+/** La leçon que lit une piste donnée (la première du livre, en cas de partage). */
+export function lessonForPart(ch: ChapterAudio | null, part: number): string | null {
+  if (!ch) return null;
+  for (const [lid, parts] of Object.entries(ch.lessons ?? {})) {
+    if (parts.includes(part)) return lid;
+  }
+  return null;
+}
+
+export function lessonEnd(
+  ch: ChapterAudio | null, lessonId: string | null, part: number,
+): number | null {
+  if (!ch || !lessonId) return null;
+  const fixed = ch.ends?.[lessonId];
+  if (fixed && fixed.part === part) return fixed.t;
+  const rows = Object.values(ch.sync?.[lessonId] ?? {}).flat().filter(r => r.p === part);
+  if (!rows.length) return null;
+  return Math.max(...rows.map(r => r.t1));
 }
 
 export function spokenMinutes(parts: AudioPart[]): number {

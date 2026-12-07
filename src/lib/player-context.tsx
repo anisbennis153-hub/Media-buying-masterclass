@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { ReactNode } from 'react';
 import { useApp } from './app-context';
-import { getAudioManifest, chapterAudio, partUrl, type AudioManifest, type AudioPart, type ChapterAudio } from './audio';
+import { getAudioManifest, chapterAudio, partUrl, lessonEnd, lessonForPart, type AudioManifest, type AudioPart, type ChapterAudio } from './audio';
 import { store } from './storage';
 
 export type PlayMode = 'section' | 'book';
@@ -122,6 +122,26 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
 
     const onTime = () => {
       setTime(a.currentTime);
+      // fin du texte de la section : la piste est coupée net, on ne déborde pas
+      // sur la leçon suivante
+      // en mode « section », on recale la limite sur la leçon réellement lue par
+      // la piste en cours : la narration s'arrête avec le texte, pas après
+      if (modeRef.current === 'section' && stopFor.current !== (queueRef.current[indexRef.current]?.part.n ?? null)) {
+        const q = queueRef.current[indexRef.current];
+        if (q) {
+          const lid = q.lessonId ?? lessonForPart(chapterRef.current, q.part.n);
+          stopAtRef.current = lid ? lessonEnd(chapterRef.current, lid, q.part.n) : null;
+          stopFor.current = q.part.n;
+        }
+      }
+      const stop = stopAtRef.current;
+      if (stop != null && a.currentTime >= stop - 0.15) {
+        stopAtRef.current = null;
+        a.pause();
+        setPlaying(false);
+        setSectionEnded(true);
+        return;
+      }
       // remember the place, at most every 3 s
       const now = Date.now();
       if (now - saveTick.current > 3000 && chapterRef.current && indexRef.current >= 0) {
@@ -167,6 +187,8 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
 
   // refs mirroring state, for the event handlers above
   const chapterRef = useRef<ChapterAudio | null>(null);
+  const stopAtRef = useRef<number | null>(null);
+  const stopFor = useRef<number | null>(null);   // piste pour laquelle la limite est calculée
   const queueRef = useRef<QueueItem[]>([]);
   const indexRef = useRef(0);
   const langRef = useRef(lang);
@@ -191,6 +213,12 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     setError(null);
     setSectionEnded(false);
     setLoading(true);
+    // en mode « section », la piste s'arrête à la dernière phrase de la leçon
+    const isLast = i === q.length - 1;
+    const lid = item.lessonId ?? (isLast ? lessonForPart(chapterRef.current, item.part.n) : null);
+    const fixed = lid ? lessonEnd(chapterRef.current, lid, item.part.n) : null;
+    stopAtRef.current = (modeRef.current === 'section' && fixed != null) ? fixed : null;
+    stopFor.current = item.part.n;
     a.src = partUrl(item.part);
     a.playbackRate = rate;
     a.volume = volume;

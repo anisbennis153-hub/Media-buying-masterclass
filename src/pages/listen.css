@@ -150,3 +150,11 @@ html[dir='rtl'] .sn.is-said{font-weight:700}
   background:var(--bg-sunken);color:var(--text-faint);border:1px solid var(--surface-line);
   vertical-align:middle}
 html[dir='rtl'] .tles__nv{letter-spacing:0;text-transform:none;font-size:10px}
+
+/* la piste lit ce bloc : suivi sans découpage fin */
+.tles__p.is-reading,.tles__h.is-reading{background:linear-gradient(90deg,
+  color-mix(in srgb, var(--accent-line) 22%, transparent),
+  color-mix(in srgb, var(--accent-line) 8%, transparent));
+  border-radius:5px;box-shadow:-4px 0 0 var(--accent-line)}
+html[dir='rtl'] .tles__p.is-reading,html[dir='rtl'] .tles__h.is-reading{
+  box-shadow:4px 0 0 var(--accent-line)}

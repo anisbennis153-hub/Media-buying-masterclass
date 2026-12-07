@@ -18,15 +18,16 @@ export default function Blocks({ blocks, lang, idPrefix = 'b', figures = [] }: {
         const t = b.type as string;
         const text = 'text' in b ? b.text : '';
 
-        if (t === 'p') return <p key={key} className="prose__p" data-i={i}>{text}</p>;
+        // chaque bloc porte son ancre : `#b12` mène directement au 12e bloc de la leçon
+        if (t === 'p') return <p key={key} className="prose__p" data-i={i} id={`${idPrefix}${i}`}>{text}</p>;
 
-        if (t === 'h3') return <h3 key={key} className="prose__h3" data-i={i} id={`${idPrefix}-h${i}`}>{text}</h3>;
+        if (t === 'h3') return <h3 key={key} className="prose__h3" data-i={i} id={`${idPrefix}${i}`}>{text}</h3>;
 
         if (t === 'label' || HEADINGS.includes(b.type))
-          return <p key={key} className="prose__label" data-i={i}>{text}</p>;
+          return <p key={key} className="prose__label" data-i={i} id={`${idPrefix}${i}`}>{text}</p>;
 
         if (t === 'bullet') return (
-          <p key={key} className="prose__bullet" data-i={i}>
+          <p key={key} className="prose__bullet" data-i={i} id={`${idPrefix}${i}`}>
             <span className="prose__dot" aria-hidden="true" />{text}
           </p>
         );
@@ -34,7 +35,7 @@ export default function Blocks({ blocks, lang, idPrefix = 'b', figures = [] }: {
         if (t === 'numbered') {
           const m = text.match(/^\s*[(\[]?(\d{1,2})[)\].:\-–]\s*/);
           return (
-            <p key={key} className="prose__numbered" data-i={i}>
+            <p key={key} className="prose__numbered" data-i={i} id={`${idPrefix}${i}`}>
               {m && <span className="prose__num num" aria-hidden="true">{m[1]}</span>}
               <span>{m ? text.slice(m[0].length) : text}</span>
             </p>

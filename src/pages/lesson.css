@@ -164,3 +164,8 @@ html[dir='rtl'] .sheet__panel{animation-name:slideInRtl}
 /* audio control strip under the lesson title */
 .lesson__audio{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lesson__audio .audiobar{flex:1;min-width:0}
+
+/* bloc visé depuis la boîte à outils */
+.prose__p.is-target,.prose__h3.is-target,.prose__bullet.is-target,.prose__numbered.is-target,
+.prose__label.is-target{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft);
+  border-radius:4px;transition:background .3s,box-shadow .3s}

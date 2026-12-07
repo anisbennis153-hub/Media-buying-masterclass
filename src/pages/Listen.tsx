@@ -129,6 +129,20 @@ export default function Listen() {
     return null;
   }, [ch, chapterId, p.chapter?.chapter, p.currentPart, p.current, p.time]);
 
+  /** le bloc dont la piste en cours est en train de lire le passage, même si la
+   *  formulation enregistrée diffère du texte : évite un écran sans surlignage. */
+  const blockNow = useMemo(() => {
+    if (!ch || p.chapter?.chapter !== chapterId || p.currentPart == null) return null;
+    if (live) return { lessonId: live.lessonId, block: live.block };
+    for (const lid of Object.keys(ch.blocks ?? {})) {
+      const m = ch.blocks[lid];
+      for (const [bi, pn] of Object.entries(m)) {
+        if (pn === p.currentPart) return { lessonId: lid, block: bi };
+      }
+    }
+    return null;
+  }, [ch, chapterId, p.chapter?.chapter, p.currentPart, live]);
+
   // en mode texte, la leçon qui joue s'ouvre toute seule
   useEffect(() => {
     if (tab !== 'text') return;
@@ -321,6 +335,7 @@ export default function Listen() {
               blockMap={ch.blocks[les.id] ?? {}}
               sync={ch.sync?.[les.id]}
               live={live && live.lessonId === les.id ? live : null}
+              blockNow={blockNow && blockNow.lessonId === les.id ? blockNow.block : null}
               follow={follow}
               onlyVoice={onlyVoice}
               onSeekSentence={p.seek}
@@ -355,7 +370,7 @@ function cumulative(ch: ChapterAudio, current: number | null): string {
 /* ---------- one lesson of the book, with the spoken blocks marked ---------- */
 
 function TextLesson({
-  lessonId, title, open, onToggle, activePart, onPlay, parts, blockMap, sync, live, follow,
+  lessonId, title, open, onToggle, activePart, onPlay, parts, blockMap, sync, live, blockNow, follow,
   onlyVoice, onSeekSentence, playing, lang, d,
 }: {
   lessonId: string;
@@ -368,6 +383,8 @@ function TextLesson({
   blockMap: Record<string, number>;
   sync?: Record<string, SentenceSync[]>;
   live: { block: string; sentence: SentenceSync } | null;
+  /** bloc en cours de lecture quand la formulation enregistrée diffère du texte */
+  blockNow: string | null;
   follow: boolean;
   onlyVoice: boolean;
   onSeekSentence: (t: number) => void;
@@ -409,12 +426,15 @@ function TextLesson({
             const pn = blockMap[bi];
             const rows = sync?.[bi];
             const isLiveBlock = live?.block === bi;
+            // la piste lit ce bloc, mais la phrase exacte n'est pas alignée
+            // (formulation différente à l'enregistrement) : on suit le bloc entier
+            const isReading = !isLiveBlock && blockNow === String(i);
             const voiced = b.voice !== false;
             if (onlyVoice && !voiced) return null;
-            const cls = `tles__p${isLiveBlock ? ' is-spoken' : ''}${pn ? ' has-audio' : ''}${voiced ? '' : ' is-unvoiced'}`;
+            const cls = `tles__p${isLiveBlock ? ' is-spoken' : ''}${isReading ? ' is-reading' : ''}${pn ? ' has-audio' : ''}${voiced ? '' : ' is-unvoiced'}`;
 
             if (b.type === 'h3') {
-              return <h3 key={i} className={`tles__h${isLiveBlock ? ' is-spoken' : ''}${voiced ? '' : ' is-unvoiced'}`}>
+              return <h3 key={i} className={`tles__h${isLiveBlock ? ' is-spoken' : ''}${isReading ? ' is-reading' : ''}${voiced ? '' : ' is-unvoiced'}`}>
                 {b.text}{!voiced && <span className="tles__nv">{d.listen.notRecorded}</span>}
               </h3>;
             }
@@ -428,7 +448,11 @@ function TextLesson({
             // corps du texte : découpé en phrases cliquables dès qu'on connaît
             // l'horodatage ; sinon affiché tel quel
             if (!rows || !rows.length) {
-              return <p key={i} className={cls}>
+              // la narration lit bien ce passage, mais avec d'autres mots que le
+              // livre : on suit le bloc sans le découper (pas de faux découpage)
+              const here = isReading;
+              return <p key={i} ref={here ? (liveRef as unknown as React.Ref<HTMLParagraphElement>) : undefined}
+                className={`${cls}${here ? ' is-spoken' : ''}`}>
                 {b.text}{!voiced && <span className="tles__nv">{d.listen.notRecorded}</span>}
               </p>;
             }

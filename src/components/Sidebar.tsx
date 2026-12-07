@@ -65,6 +65,7 @@ export default function Sidebar({ onSearch }: { onSearch: () => void }) {
     {
       title: d.sidebar.groupReference,
       items: [
+        { to: `/${lang}/tools`, label: d.sidebar.toolbox, icon: <IconNote size={16} /> },
         { to: `/${lang}/glossary`, label: d.nav.glossary, icon: <IconGlobe size={16} /> },
         { to: `/${lang}/flashcards`, label: d.vocab.title, icon: <IconCards size={16} /> },
         { to: `/${lang}/metrics`, label: d.metrics.title, icon: <IconCalc size={16} /> },
