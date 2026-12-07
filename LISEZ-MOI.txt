@@ -1,0 +1,33 @@
+MEDIA BUYING MASTERCLASS — livraison complète du 1er décembre 2026
+==================================================================
+
+Site intégral, bilingue (arabe / français), avec les 217 pistes audio.
+
+DÉMARRER EN 3 COMMANDES (test local)
+------------------------------------
+  npm install
+  npm run dev
+Puis ouvrez l'adresse affichée (http://localhost:5173). Le site fonctionne
+entièrement, audio compris.
+
+METTRE EN LIGNE
+---------------
+  npm install
+  npm run build                        # à la racine d'un domaine
+  BASE_PATH=/Media-buying-masterclass/ npm run build   # sous-dossier GitHub Pages
+
+Le dossier « dist/ » obtenu (environ 85 Mo, audio compris) est la version
+à déposer sur l'hébergement : Hostinger, Netlify, Vercel, n'importe quel serveur
+statique. Les configurations pour ces trois hébergeurs sont dans deploy/ et
+deploy-hostinger/.
+
+PUBLIER SUR GITHUB (fichiers seulement, sans déploiement)
+--------------------------------------------------------
+Dépôt : https://github.com/anisbennis153-hub/Media-buying-masterclass
+
+Aucun workflow n'est fourni : envoyer les fichiers ne publie rien et ne touche
+pas à GitHub Pages. La publication pourra être activée plus tard avec le
+workflow « désactivé » rangé dans workflows-desactives/.
+
+Marche à suivre : DEPLOY-GITHUB.md
+Raccourci : lancez « bash PUBLIER.sh ».
