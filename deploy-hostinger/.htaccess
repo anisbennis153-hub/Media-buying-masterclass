@@ -1,0 +1,101 @@
+# ============================================================================
+#  MEDIA BUYING MASTERCLASS — configuration Apache / LiteSpeed (Hostinger)
+#  À placer dans public_html/ avec le reste du site.
+# ============================================================================
+
+# --- 1. Page d'accueil -------------------------------------------------------
+DirectoryIndex index.html
+
+# --- 2. Forcer HTTPS (le SSL gratuit Hostinger s'active dans hPanel)
+#   Doit passer AVANT la règle de routage, sinon celle-ci l'absorbe.
+<IfModule mod_rewrite.c>
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  # le service worker ne supporte pas d'être servi derrière une redirection :
+  # on le laisse passer, il s'enregistre ensuite sur la version HTTPS
+  RewriteCond %{REQUEST_URI} !/sw\.js$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# --- 3. Routage de l'application (URL propres) -------------------------------
+#   /ar/lesson/MBM-C07-L03 doit renvoyer index.html, sinon Apache affiche 404.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # --- Administration : voir protection/LISEZ-MOI.txt --------------------------
+  #  Les pages d'administration vivent dans de vrais dossiers /fr/admin/ et
+  #  /ar/admin/ (créés par le build, chacun avec son .htaccess). Apache exige le
+  #  mot de passe AVANT de servir ces dossiers, et redirige /fr/admin vers
+  #  /fr/admin/ automatiquement. Aucune règle de réécriture n'est nécessaire
+  #  ici : la condition « ce dossier existe » ci-dessous arrête le routage.
+
+  # ne pas réécrire les fichiers et dossiers qui existent réellement
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # tout le reste est rendu par l'application
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+
+# --- 4. Compression ---------------------------------------------------------
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml application/xml
+  </IfModule>
+</IfModule>
+
+<IfModule mod_brotli.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/css application/javascript application/json image/svg+xml
+  </IfModule>
+</IfModule>
+
+# --- 5. Cache navigateur ----------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css            "access plus 1 year"
+  ExpiresByType text/javascript     "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml       "access plus 1 month"
+  ExpiresByType image/webp          "access plus 7 days"
+  ExpiresByType image/jpeg          "access plus 7 days"
+  ExpiresByType application/json    "access plus 1 hour"
+  ExpiresByType text/html           "access plus 0 seconds"
+</IfModule>
+
+# les fichiers compilés portent une empreinte dans leur nom : cache long sans risque
+<IfModule mod_headers.c>
+  # les fichiers compilés portent une empreinte dans leur nom
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(json)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  <FilesMatch "^(index|404)\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# --- 6. Types MIME (WebP n'est pas toujours déclaré) ------------------------
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType application/json .json
+  AddCharset UTF-8 .html .css .js .json
+</IfModule>
+
+# --- 7. Page d'erreur -------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# --- 8. Sécurité de base ----------------------------------------------------
+Options -Indexes
+<FilesMatch "^(\.htaccess|\.htpasswd|\.git.*|package\.json|package-lock\.json)$">
+  Require all denied
+</FilesMatch>

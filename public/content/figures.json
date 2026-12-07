@@ -1,0 +1,402 @@
+{
+ "ar": [
+  {
+   "id": "ar-fig017-251316",
+   "page": 17,
+   "file": "ar-fig017-251316.webp",
+   "jpg": "ar-fig017-251316.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 110
+  },
+  {
+   "id": "ar-fig020-db7428",
+   "page": 20,
+   "file": "ar-fig020-db7428.webp",
+   "jpg": "ar-fig020-db7428.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 105
+  },
+  {
+   "id": "ar-fig029-411149",
+   "page": 29,
+   "file": "ar-fig029-411149.webp",
+   "jpg": "ar-fig029-411149.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 124
+  },
+  {
+   "id": "ar-fig041-c2c2c9",
+   "page": 41,
+   "file": "ar-fig041-c2c2c9.webp",
+   "jpg": "ar-fig041-c2c2c9.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 105
+  },
+  {
+   "id": "ar-fig053-df06f7",
+   "page": 53,
+   "file": "ar-fig053-df06f7.webp",
+   "jpg": "ar-fig053-df06f7.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 98
+  },
+  {
+   "id": "ar-fig060-cde355",
+   "page": 60,
+   "file": "ar-fig060-cde355.webp",
+   "jpg": "ar-fig060-cde355.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 102
+  },
+  {
+   "id": "ar-fig062-9372d6",
+   "page": 62,
+   "file": "ar-fig062-9372d6.webp",
+   "jpg": "ar-fig062-9372d6.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 130
+  },
+  {
+   "id": "ar-fig072-098003",
+   "page": 72,
+   "file": "ar-fig072-098003.webp",
+   "jpg": "ar-fig072-098003.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 118
+  },
+  {
+   "id": "ar-fig081-50c3c0",
+   "page": 81,
+   "file": "ar-fig081-50c3c0.webp",
+   "jpg": "ar-fig081-50c3c0.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 138
+  },
+  {
+   "id": "ar-fig089-e19bd8",
+   "page": 89,
+   "file": "ar-fig089-e19bd8.webp",
+   "jpg": "ar-fig089-e19bd8.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 126
+  },
+  {
+   "id": "ar-fig093-27ad42",
+   "page": 93,
+   "file": "ar-fig093-27ad42.webp",
+   "jpg": "ar-fig093-27ad42.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 120
+  },
+  {
+   "id": "ar-fig111-80fb13",
+   "page": 111,
+   "file": "ar-fig111-80fb13.webp",
+   "jpg": "ar-fig111-80fb13.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 147
+  },
+  {
+   "id": "ar-fig120-23ff8e",
+   "page": 120,
+   "file": "ar-fig120-23ff8e.webp",
+   "jpg": "ar-fig120-23ff8e.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 137
+  },
+  {
+   "id": "ar-fig147-8377b7",
+   "page": 147,
+   "file": "ar-fig147-8377b7.webp",
+   "jpg": "ar-fig147-8377b7.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 129
+  },
+  {
+   "id": "ar-fig166-193b2b",
+   "page": 166,
+   "file": "ar-fig166-193b2b.webp",
+   "jpg": "ar-fig166-193b2b.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 119
+  },
+  {
+   "id": "ar-fig174-a61b2d",
+   "page": 174,
+   "file": "ar-fig174-a61b2d.webp",
+   "jpg": "ar-fig174-a61b2d.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 98
+  },
+  {
+   "id": "ar-fig181-706834",
+   "page": 181,
+   "file": "ar-fig181-706834.webp",
+   "jpg": "ar-fig181-706834.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 123
+  },
+  {
+   "id": "ar-fig183-f0d6a3",
+   "page": 183,
+   "file": "ar-fig183-f0d6a3.webp",
+   "jpg": "ar-fig183-f0d6a3.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 148
+  },
+  {
+   "id": "ar-fig185-662b8d",
+   "page": 185,
+   "file": "ar-fig185-662b8d.webp",
+   "jpg": "ar-fig185-662b8d.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 144
+  },
+  {
+   "id": "ar-fig195-ecdb3a",
+   "page": 195,
+   "file": "ar-fig195-ecdb3a.webp",
+   "jpg": "ar-fig195-ecdb3a.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 149
+  },
+  {
+   "id": "ar-fig202-a1220d",
+   "page": 202,
+   "file": "ar-fig202-a1220d.webp",
+   "jpg": "ar-fig202-a1220d.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 127
+  },
+  {
+   "id": "ar-fig211-f58bfe",
+   "page": 211,
+   "file": "ar-fig211-f58bfe.webp",
+   "jpg": "ar-fig211-f58bfe.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 149
+  }
+ ],
+ "fr": [
+  {
+   "id": "fr-fig016-d2df4b",
+   "page": 16,
+   "file": "fr-fig016-d2df4b.webp",
+   "jpg": "fr-fig016-d2df4b.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 120
+  },
+  {
+   "id": "fr-fig019-0c7275",
+   "page": 19,
+   "file": "fr-fig019-0c7275.webp",
+   "jpg": "fr-fig019-0c7275.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 115
+  },
+  {
+   "id": "fr-fig028-0a30c9",
+   "page": 28,
+   "file": "fr-fig028-0a30c9.webp",
+   "jpg": "fr-fig028-0a30c9.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 135
+  },
+  {
+   "id": "fr-fig039-610561",
+   "page": 39,
+   "file": "fr-fig039-610561.webp",
+   "jpg": "fr-fig039-610561.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 114
+  },
+  {
+   "id": "fr-fig051-d3d781",
+   "page": 51,
+   "file": "fr-fig051-d3d781.webp",
+   "jpg": "fr-fig051-d3d781.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 103
+  },
+  {
+   "id": "fr-fig058-7f73a4",
+   "page": 58,
+   "file": "fr-fig058-7f73a4.webp",
+   "jpg": "fr-fig058-7f73a4.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 102
+  },
+  {
+   "id": "fr-fig060-793822",
+   "page": 60,
+   "file": "fr-fig060-793822.webp",
+   "jpg": "fr-fig060-793822.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 147
+  },
+  {
+   "id": "fr-fig070-6a7c72",
+   "page": 70,
+   "file": "fr-fig070-6a7c72.webp",
+   "jpg": "fr-fig070-6a7c72.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 128
+  },
+  {
+   "id": "fr-fig080-09f36d",
+   "page": 80,
+   "file": "fr-fig080-09f36d.webp",
+   "jpg": "fr-fig080-09f36d.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 141
+  },
+  {
+   "id": "fr-fig087-e5937d",
+   "page": 87,
+   "file": "fr-fig087-e5937d.webp",
+   "jpg": "fr-fig087-e5937d.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 129
+  },
+  {
+   "id": "fr-fig090-16406c",
+   "page": 90,
+   "file": "fr-fig090-16406c.webp",
+   "jpg": "fr-fig090-16406c.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 119
+  },
+  {
+   "id": "fr-fig107-9d46b9",
+   "page": 107,
+   "file": "fr-fig107-9d46b9.webp",
+   "jpg": "fr-fig107-9d46b9.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 154
+  },
+  {
+   "id": "fr-fig115-c91e99",
+   "page": 115,
+   "file": "fr-fig115-c91e99.webp",
+   "jpg": "fr-fig115-c91e99.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 147
+  },
+  {
+   "id": "fr-fig141-1e86e1",
+   "page": 141,
+   "file": "fr-fig141-1e86e1.webp",
+   "jpg": "fr-fig141-1e86e1.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 136
+  },
+  {
+   "id": "fr-fig160-263800",
+   "page": 160,
+   "file": "fr-fig160-263800.webp",
+   "jpg": "fr-fig160-263800.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 119
+  },
+  {
+   "id": "fr-fig168-6ab0d8",
+   "page": 168,
+   "file": "fr-fig168-6ab0d8.webp",
+   "jpg": "fr-fig168-6ab0d8.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 103
+  },
+  {
+   "id": "fr-fig174-91b41d",
+   "page": 174,
+   "file": "fr-fig174-91b41d.webp",
+   "jpg": "fr-fig174-91b41d.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 137
+  },
+  {
+   "id": "fr-fig176-78d8ac",
+   "page": 176,
+   "file": "fr-fig176-78d8ac.webp",
+   "jpg": "fr-fig176-78d8ac.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 155
+  },
+  {
+   "id": "fr-fig178-e154e9",
+   "page": 178,
+   "file": "fr-fig178-e154e9.webp",
+   "jpg": "fr-fig178-e154e9.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 148
+  },
+  {
+   "id": "fr-fig187-9f7063",
+   "page": 187,
+   "file": "fr-fig187-9f7063.webp",
+   "jpg": "fr-fig187-9f7063.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 144
+  },
+  {
+   "id": "fr-fig195-6dd90b",
+   "page": 195,
+   "file": "fr-fig195-6dd90b.webp",
+   "jpg": "fr-fig195-6dd90b.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 136
+  },
+  {
+   "id": "fr-fig204-88b972",
+   "page": 204,
+   "file": "fr-fig204-88b972.webp",
+   "jpg": "fr-fig204-88b972.jpg",
+   "w": 2400,
+   "h": 1500,
+   "kb": 150
+  }
+ ]
+}

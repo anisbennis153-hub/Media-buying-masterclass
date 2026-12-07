@@ -1,0 +1,91 @@
+.cex{--cex-line:var(--surface-line)}
+.cex__bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.cex__search{position:relative;display:flex;align-items:center;gap:9px;flex:1;min-width:220px;
+  max-width:420px;height:44px;padding:0 13px;background:var(--bg-raised);
+  border:1px solid var(--surface-line);border-radius:var(--r-sm);color:var(--text-faint);
+  transition:border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.cex__search:focus-within{border-color:var(--gold-400);box-shadow:0 0 0 3px var(--accent-wash)}
+.cex__search input{flex:1;border:0;background:none;outline:none;font-size:14.5px;
+  color:var(--text-strong);min-width:0}
+.cex__search input::-webkit-search-cancel-button{display:none}
+.cex__clear{display:inline-flex;color:var(--text-faint);padding:3px}
+.cex__clear:hover{color:var(--text-strong)}
+.cex__tools{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.cex__count{background:var(--bg-sunken);border:1px solid var(--surface-line-soft)}
+.cex__empty{padding:36px;text-align:center;color:var(--text-muted);font-size:14.5px;
+  border:1px dashed var(--surface-line);border-radius:var(--r-md)}
+
+.cex__tree{display:flex;flex-direction:column;gap:14px}
+.cex__part{border:1px solid var(--surface-line);border-radius:var(--r-md);overflow:hidden;
+  background:var(--bg-raised)}
+.cex__partHead{display:flex;align-items:center;gap:14px;width:100%;text-align:start;
+  padding:16px clamp(14px,2.4vw,22px);background:var(--bg-sunken);
+  border-bottom:1px solid transparent;transition:background var(--dur-1) var(--ease)}
+.cex__partHead:hover{background:var(--paper-200)}
+[data-theme='dark'] .cex__partHead:hover{background:#1C1C21}
+.cex__partNum{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent-ink);flex:none;white-space:nowrap}
+html[dir='rtl'] .cex__partNum{letter-spacing:0;text-transform:none;font-family:var(--font-ar);font-size:11.5px}
+.cex__partTitle{flex:1;font-size:16px;font-weight:700;color:var(--text-strong);line-height:1.45;min-width:0}
+.cex__partMeta{font-size:12px;color:var(--text-faint);flex:none}
+.cex__chev{flex:none;color:var(--text-faint);transition:transform var(--dur-2) var(--ease)}
+html[dir='rtl'] .cex__chev{transform:scaleX(-1)}
+.cex__chev.is-open{transform:rotate(90deg)}
+html[dir='rtl'] .cex__chev.is-open{transform:scaleX(-1) rotate(90deg)}
+
+.cex__chapters{display:flex;flex-direction:column}
+.cex__chapter{border-top:1px solid var(--surface-line-soft)}
+.cex__chapter:first-child{border-top:0}
+.cex__chHead{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:start;
+  padding:15px clamp(14px,2.4vw,22px);transition:background var(--dur-1) var(--ease)}
+.cex__chHead:hover{background:var(--bg-sunken)}
+.cex__chNum{font-family:var(--font-lat);font-size:12.5px;font-weight:700;color:var(--stone-400);
+  padding-top:2px;flex:none;letter-spacing:.02em}
+.cex__chBody{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cex__chTitle{font-size:14.5px;font-weight:600;color:var(--text-strong);line-height:1.55}
+.cex__chMeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;
+  color:var(--text-faint)}
+.cex__chMeta span{display:inline-flex;align-items:center;gap:4px}
+.cex__dot{width:3px;height:3px;border-radius:50%;background:var(--stone-400);display:inline-block}
+.cex__chDone{height:20px;font-size:10.5px;padding:0 7px}
+
+.cex__lessons{list-style:none;padding:0 clamp(14px,2.4vw,22px) 12px
+  calc(clamp(14px,2.4vw,22px) + 34px);display:flex;flex-direction:column;gap:1px}
+html[dir='rtl'] .cex__lessons{padding:0 calc(clamp(14px,2.4vw,22px) + 34px) 12px clamp(14px,2.4vw,22px)}
+.cex__lesson{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-xs);
+  font-size:13.5px;color:var(--text-muted);transition:background var(--dur-1) var(--ease),
+  color var(--dur-1) var(--ease)}
+.cex__lesson:hover{background:var(--bg-sunken);color:var(--text-strong)}
+.cex__state{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
+  border-radius:50%;border:1.5px solid var(--surface-line);color:var(--text-faint);flex:none}
+.cex__state.is-done{background:var(--ok);border-color:var(--ok);color:#fff}
+.cex__lessonTitle{flex:1;line-height:1.6;min-width:0}
+.cex__kind{font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--r-xs);
+  background:var(--bg-sunken);color:var(--text-faint);white-space:nowrap;flex:none}
+.cex__kind--assessment{background:var(--accent-wash);color:var(--accent-ink)}
+.cex__kind--application{background:var(--ok-wash);color:var(--ok)}
+.cex__lessonMin{font-family:var(--font-lat);font-size:11px;color:var(--text-faint);flex:none;
+  min-width:26px;text-align:end}
+.cex--compact .cex__part:nth-child(n+4){display:none}
+.cex--compact .cex__bar{margin-bottom:14px}
+
+@media (max-width:620px){
+  .cex__kind{display:none}
+  .cex__lessons{padding-inline-start:12px}
+  html[dir='rtl'] .cex__lessons{padding-inline-start:12px}
+  .cex__chNum{display:none}
+}
+.cex__lvl{font-family:var(--font-lat);font-size:9.5px;font-weight:700;letter-spacing:.05em;
+  padding:1px 5px;border-radius:2px;background:var(--bg-sunken);color:var(--text-faint);
+  border:1px solid var(--surface-line-soft)}
+.cex__lvl--beginner{color:var(--ok);background:var(--ok-wash);border-color:transparent}
+.cex__lvl--intermediate{color:var(--accent-ink);background:var(--accent-wash);border-color:transparent}
+.cex__lvl--advanced{color:#6B4FBF;background:#F0EBFB;border-color:transparent}
+[data-theme='dark'] .cex__lvl--advanced{color:#B8A2F0;background:#1D1830}
+
+/* listen entry on each chapter */
+.cex__chAudio{display:flex;justify-content:flex-end;padding:0 14px 8px}
+.cex__listen{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;
+  color:var(--accent-ink);padding:4px 9px;border-radius:999px;background:var(--accent-wash);
+  border:1px solid color-mix(in srgb,var(--gold-500) 20%,transparent)}
+.cex__listen:hover{background:var(--gold-500);color:#fff;border-color:var(--gold-500)}

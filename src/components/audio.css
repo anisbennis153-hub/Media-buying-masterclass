@@ -1,0 +1,32 @@
+.audiobar{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 8px;border-radius:999px;
+  background:var(--bg-sunken);border:1px solid var(--surface-line);max-width:100%}
+.audiobar.is-on{border-color:var(--gold-400);background:var(--accent-wash)}
+.audiobar--off{font-size:12px;color:var(--text-faint);padding:6px 2px}
+.audiobar__icon{display:inline-flex;color:var(--text-faint);flex:none}
+.audiobar.is-on .audiobar__icon{color:var(--accent-ink)}
+.audiobar__btns{display:flex;align-items:center;gap:3px;flex:none}
+.audiobar__btn{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;
+  color:var(--text-muted);background:transparent}
+.audiobar__btn:hover:not(:disabled){background:var(--bg-raised);color:var(--text-strong)}
+.audiobar__btn:disabled{opacity:.35}
+.audiobar__btn--play{background:var(--accent);color:var(--accent-on, #fff)}
+.audiobar__btn--play:hover:not(:disabled){background:var(--accent-ink);color:#fff}
+.audiobar__meta{display:flex;flex-direction:column;gap:3px;min-width:64px;flex:1}
+.audiobar__label{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audiobar.is-on .audiobar__label{color:var(--accent-ink)}
+.audiobar__bar{height:3px;border-radius:2px;background:color-mix(in srgb,var(--text-faint) 22%,transparent);overflow:hidden}
+.audiobar__bar span{display:block;height:100%;background:var(--gold-500);transition:width .3s linear}
+.audiobar__speed select,.audiobar__voice select{font-family:var(--font-lat);font-size:11px;padding:2px 3px;
+  border-radius:var(--r-xs);background:var(--bg-raised);border:1px solid var(--surface-line);
+  color:var(--text-muted);max-width:96px}
+.audiobar__voice select{max-width:120px}
+@media (max-width:560px){
+  .audiobar__voice{display:none}
+  .audiobar__meta{min-width:44px}
+}
+
+/* actionable "no voice installed" message */
+.audiobar--off{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-faint);
+  padding:9px 12px;border:1px solid var(--surface-line);border-radius:var(--r-xs);
+  background:var(--bg-sunken);line-height:1.55;max-width:70ch}
+.audiobar__how{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:2px;font-size:11.5px}

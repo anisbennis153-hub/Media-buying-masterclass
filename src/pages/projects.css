@@ -1,0 +1,28 @@
+.projects{padding-block:clamp(20px,3vw,38px) 70px;display:flex;flex-direction:column;gap:16px}
+.projects__head h1{font-size:clamp(24px,3.2vw,34px);margin:6px 0 8px;color:var(--text-strong)}
+.projects__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+.proj{border:1px solid var(--surface-line);border-radius:var(--r-sm);background:var(--bg-raised);
+  padding:15px 16px;display:flex;flex-direction:column;gap:11px;scroll-margin-top:calc(var(--hdr-h) + 12px)}
+.proj__badge{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--accent-ink);font-family:var(--font-lat)}
+.proj__head h2{font-size:14.5px;color:var(--text-strong);margin:6px 0 4px;line-height:1.4}
+.proj__meta{font-size:11px;color:var(--text-faint)}
+.proj__bar{display:block;height:3px;border-radius:2px;background:var(--bg-sunken);margin-top:7px;overflow:hidden}
+.proj__bar span{display:block;height:100%;background:var(--gold-500);transition:width var(--dur-2) var(--ease)}
+.proj__steps{list-style:none;display:flex;flex-direction:column;gap:1px}
+.proj__step{display:flex;align-items:center;gap:8px;border-radius:var(--r-xs)}
+.proj__step:hover{background:var(--bg-sunken)}
+.proj__check{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:5px;
+  border:1.5px solid var(--surface-line);background:var(--bg);color:var(--text-faint);font-size:10px}
+.proj__check[aria-pressed='true']{background:var(--ok);border-color:var(--ok);color:#fff}
+.proj__link{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding:6px 4px;font-size:12.5px;
+  color:var(--text-muted)}
+.proj__link:hover{color:var(--text-strong)}
+.proj__step.is-done .proj__title{color:var(--text-faint);text-decoration:line-through}
+.proj__title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj__min{font-size:10px;color:var(--text-faint);flex:none}
+.proj__foot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--surface-line);padding-top:10px}
+.proj__reset{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-faint)}
+.proj__reset:hover{color:var(--text-strong)}
+.projects__note{display:flex;gap:6px;align-items:flex-start;font-size:11px;color:var(--text-faint);
+  border-top:1px solid var(--surface-line);padding-top:11px;line-height:1.6}

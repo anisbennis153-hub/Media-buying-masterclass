@@ -1,0 +1,12 @@
+/* footer styles live in styles/app.css alongside page scaffolding;
+   this file exists so the component can own its import path. */
+@import url('../styles/app.css');
+.linklike{font:inherit;font-size:13px;color:#9E9C94;background:none;border:0;padding:0;
+  cursor:pointer;text-align:start;transition:color var(--dur-1) var(--ease)}
+.linklike:hover{color:var(--gold-300)}
+
+/* discreet door to the administration: not in the public menu */
+.ftr__lock{display:inline-block;margin-inline-start:8px;font-size:12px;line-height:1;
+  color:var(--ftr-muted,rgba(255,255,255,.32));text-decoration:none;vertical-align:middle;
+  padding:2px 5px;border-radius:4px;transition:color var(--dur-1) var(--ease)}
+.ftr__lock:hover{color:var(--gold-500);background:rgba(255,255,255,.06)}

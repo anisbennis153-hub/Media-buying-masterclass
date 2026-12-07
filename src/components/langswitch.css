@@ -1,0 +1,11 @@
+.lsw{display:inline-flex;background:var(--bg-sunken);border:1px solid var(--surface-line);
+  border-radius:var(--r-sm);padding:2px;gap:2px;position:relative}
+.lsw__input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.lsw__opt{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;
+  border-radius:3px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;
+  transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease);white-space:nowrap}
+.lsw__opt:hover{color:var(--text-strong)}
+.lsw__input:checked + .lsw__opt{background:var(--bg-raised);color:var(--text-strong);
+  box-shadow:var(--sh-1),inset 0 0 0 1px var(--surface-line)}
+.lsw__input:focus-visible + .lsw__opt{outline:2.5px solid var(--focus);outline-offset:1px}
+.lsw--compact .lsw__opt{height:28px;padding:0 10px;font-size:12.5px}

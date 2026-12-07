@@ -1,0 +1,10 @@
+node_modules/
+dist/
+QA_report/
+qa-shots/
+*.log
+.DS_Store
+.env
+.env.*
+# le zip de livraison ne doit pas doubler le dépôt
+*.zip

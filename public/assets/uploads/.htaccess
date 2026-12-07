@@ -1,0 +1,10 @@
+# Dossier des vidéos hébergées chez vous (déposées par FTP).
+# Fichiers servis tels quels ; on empêche seulement l'exécution de scripts.
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+Options -Indexes -ExecCGI
+AddType video/mp4 .mp4
+AddType video/webm .webm
+AddType video/quicktime .mov
+AddType image/jpeg .jpg

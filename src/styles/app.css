@@ -1,0 +1,106 @@
+/* ---------------- page scaffolding ---------------- */
+main{display:block;min-height:60vh}
+.page{padding-block:clamp(30px,5vw,58px) clamp(56px,8vw,104px)}
+.pageHead{max-width:70ch;margin-bottom:clamp(24px,4vw,40px)}
+.pageHead__title{font-size:var(--fs-4xl);letter-spacing:-.03em;margin-top:10px;line-height:1.1;
+  font-family:var(--font-lat);font-weight:700}
+html[dir='rtl'] .pageHead__title{letter-spacing:0;line-height:1.5;font-family:var(--font-ar-serif);
+  font-size:clamp(2rem,1.5rem + 2.6vw,3.1rem);padding-block:6px 0}
+.pageHead__lead{margin-top:14px;font-size:var(--fs-lg);color:var(--text-muted);line-height:1.85;max-width:62ch}
+.crumbs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--text-faint)}
+.crumbs a{color:var(--text-muted)}
+.crumbs a:hover{color:var(--accent-ink)}
+.crumbs__sep{opacity:.5}
+
+/* ---------------- footer ---------------- */
+.ftr{background:var(--ink-900);color:#9E9C94;border-top:1px solid #1E1E24;
+  padding-block:clamp(40px,6vw,64px) 26px;margin-top:auto}
+[data-theme='dark'] .ftr{background:#08080A}
+.ftr__top{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.8fr));
+  gap:clamp(24px,4vw,52px);padding-bottom:clamp(28px,4vw,44px);border-bottom:1px solid #232329}
+@media (max-width:820px){.ftr__top{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.ftr__top{grid-template-columns:1fr}}
+.ftr__brand{display:flex;align-items:center;gap:10px;color:#F2F0E8}
+.ftr__mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;
+  border-radius:var(--r-sm);background:var(--gold-500);color:var(--ink-900);font-weight:700;
+  font-size:13px;font-family:var(--font-lat);letter-spacing:.02em}
+.ftr__brandText{display:flex;flex-direction:column;line-height:1.25}
+.ftr__brandName{font-size:13px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+.ftr__brandSub{font-size:11.5px;color:#86847D}
+.ftr__desc{margin-top:14px;font-size:13px;line-height:1.85;max-width:38ch;color:#8B8982}
+.ftr__note{margin-top:16px;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;
+  border-radius:var(--r-sm);background:#16161A;border:1px solid #26262C;font-size:11.5px;color:#9C9A92}
+.ftr__colTitle{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#6E6C66;margin-bottom:12px;font-family:var(--font-lat)}
+html[dir='rtl'] .ftr__colTitle{font-family:var(--font-ar);letter-spacing:0;text-transform:none;font-size:12px}
+.ftr__links{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ftr__links a{font-size:13px;color:#9E9C94;transition:color var(--dur-1) var(--ease)}
+.ftr__links a:hover{color:var(--gold-300)}
+.ftr__bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;padding-top:22px;font-size:11.5px;color:#6E6C66}
+.ftr__bottom a{color:#86847D}
+.ftr__lang{display:inline-flex;gap:6px;align-items:center;color:#86847D}
+
+/* ---------------- generic page bits ---------------- */
+.pillRow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--surface-line);background:var(--bg-raised);
+  font-size:12.5px;font-weight:500;color:var(--text-muted);transition:all var(--dur-1) var(--ease)}
+.pill:hover{border-color:var(--stone-400);color:var(--text-strong)}
+.pill.is-on{background:var(--ink-800);border-color:var(--ink-800);color:#F4F2EA}
+[data-theme='dark'] .pill.is-on{background:var(--gold-500);border-color:var(--gold-500);color:var(--ink-900)}
+.pageFoot{margin-top:clamp(40px,6vw,64px);padding-top:26px;border-top:1px solid var(--surface-line);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.errBox{padding:clamp(26px,4vw,40px);border:1px dashed var(--surface-line);border-radius:var(--r-md);
+  text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text-muted)}
+.bigNum{font-family:var(--font-lat);font-size:clamp(3rem,7vw,5rem);font-weight:700;
+  color:var(--stone-300);letter-spacing:-.04em;line-height:1}
+[data-theme='dark'] .bigNum{color:#33333C}
+
+/* ---------------- 404 ---------------- */
+.nf{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:16px;padding-block:clamp(50px,9vw,110px)}
+.nf__code{font-family:var(--font-lat);font-size:clamp(4rem,12vw,8rem);font-weight:700;
+  letter-spacing:-.05em;line-height:1;color:var(--stone-300)}
+[data-theme='dark'] .nf__code{color:#2C2C34}
+.nf h1{font-size:var(--fs-2xl);font-family:var(--font-lat)}
+html[dir='rtl'] .nf h1{font-family:var(--font-ar-serif);line-height:1.5}
+.nf p{color:var(--text-muted);max-width:46ch;line-height:1.8}
+.nf__actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* ---------------- reading progress bar ---------------- */
+.readBar{position:fixed;top:0;inset-inline-start:0;height:2px;background:var(--gold-500);
+  z-index:120;transition:width 90ms linear;pointer-events:none}
+
+/* focus mode: hide chrome while reading */
+html[data-focus='true'] .hdr,html[data-focus='true'] .ftr{display:none}
+
+@media print{
+  .hdr,.ftr,.readBar,.lesson__side,.lesson__actions,.notes{display:none!important}
+  .lesson{display:block!important}
+}
+
+/* ---------------- app shell with the persistent sidebar ---------------- */
+:root{--sbar-w:264px}
+main.with-sbar{margin-inline-start:var(--sbar-w);transition:margin var(--dur-2) var(--ease)}
+html:has(.sbar.is-collapsed) main.with-sbar{margin-inline-start:64px}
+@media (max-width:1080px){
+  main.with-sbar{margin-inline-start:0;padding-block-start:46px}
+  html:has(.sbar.is-collapsed) main.with-sbar{margin-inline-start:0}
+}
+/* the top nav is now a compact brand + actions bar; navigation lives in the sidebar */
+@media (min-width:1081px){
+  .hdr__nav{display:none}
+}
+
+/* footer aligned with the main column (the sidebar stays fixed on the left) */
+.footerSlot{margin-inline-start:var(--sbar-w);transition:margin var(--dur-2) var(--ease)}
+html:has(.sbar.is-collapsed) .footerSlot{margin-inline-start:64px}
+@media (max-width:1080px){
+  .footerSlot,html:has(.sbar.is-collapsed) .footerSlot{margin-inline-start:0}
+}
+
+/* accent colours selectable from the admin panel */
+html.accent-blue{--gold-500:#3f7fc4;--gold-600:#2f6299;--accent-ink:#2f6fb4}
+html.accent-green{--gold-500:#3d9a68;--gold-600:#2f7d55;--accent-ink:#2f7d55}
+html.accent-plum{--gold-500:#8f5fa8;--gold-600:#74498c;--accent-ink:#7a4a8f}

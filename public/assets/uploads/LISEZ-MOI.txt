@@ -1,0 +1,17 @@
+Dossier des vidéos hébergées chez vous
+======================================
+
+Déposez ici vos fichiers par FTP (vidéos, images de couverture), puis indiquez
+leur adresse dans l'administration (/fr/admin → Contenu → Ajouter) :
+
+  assets/uploads/mon-fichier.mp4
+  assets/uploads/ma-vignette.jpg
+
+Format recommandé : MP4 (H.264 / AAC), 720p ou 1080p, débit 2 à 4 Mb/s.
+Un fichier de 10 minutes pèse alors environ 150 à 300 Mo : envoyez-le par FTP,
+jamais dans l'archive du site. Pour les très gros fichiers, préférez un
+hébergement vidéo externe (YouTube non listé, Vimeo) et collez son adresse.
+
+Ce dossier n'est pas indexé par les moteurs de recherche et n'exécute aucun
+script (voir .htaccess). Il n'est PAS protégé par mot de passe : toute personne
+qui connaît l'adresse exacte d'un fichier peut le lire.
