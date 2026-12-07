@@ -19,6 +19,22 @@ export interface AudioPart {
   text: string;
 }
 
+/** A sentence of the book, with the exact moment it is spoken. */
+export interface SentenceSync {
+  /** start offset, in characters, inside the block text */
+  s: number;
+  /** end offset, in characters */
+  e: number;
+  /** part (track) number */
+  p: number;
+  /** beginning of the sentence inside that track, in seconds */
+  t0: number;
+  /** end of the sentence inside that track, in seconds */
+  t1: number;
+  /** how confident the alignment is, 0 to 1 */
+  score?: number;
+}
+
 export interface ChapterAudio {
   chapter: string;           // MBM-C10
   num: string;               // CH10
@@ -28,6 +44,8 @@ export interface ChapterAudio {
   lessons: Record<string, number[]>;
   /** lessonId -> { blockIndex: partNumber } */
   blocks: Record<string, Record<string, number>>;
+  /** lessonId -> { blockIndex: sentences } — the fine alignment */
+  sync?: Record<string, Record<string, SentenceSync[]>>;
 }
 
 export type AudioManifest = Record<Lang, Record<string, ChapterAudio>>;
@@ -59,6 +77,19 @@ export function clockTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/** The sentence being spoken at `time` inside part `n`, if any. */
+export function sentenceAt(
+  sync: Record<string, SentenceSync[]> | undefined, part: number, time: number,
+): { block: string; sentence: SentenceSync } | null {
+  if (!sync) return null;
+  for (const [block, rows] of Object.entries(sync)) {
+    for (const s of rows) {
+      if (s.p === part && time >= s.t0 && time < s.t1) return { block, sentence: s };
+    }
+  }
+  return null;
 }
 
 export function spokenMinutes(parts: AudioPart[]): number {

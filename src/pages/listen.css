@@ -124,3 +124,19 @@ html[dir='rtl'] .listen__keys{letter-spacing:0}
   color:var(--accent-ink);background:var(--bg-sunken)}
 .lib__row:hover .lib__go{background:var(--gold-500);color:#fff}
 @media (prefers-reduced-motion:reduce){.lib__row:hover{transform:none}}
+
+/* ---------- suivi de la phrase prononcée ---------- */
+.listen__follow{display:inline-flex;align-items:center;gap:6px;margin-inline-start:12px;
+  font-size:11.5px;color:var(--text-muted);cursor:pointer;vertical-align:middle}
+.listen__follow input{accent-color:var(--gold-500)}
+.listen__notice .listen__again{margin-inline-start:10px;text-decoration:underline;font-weight:700;
+  color:inherit;background:none;border:0;cursor:pointer;font-size:12px}
+.sn{transition:background .18s ease,color .18s ease;border-radius:2px;cursor:pointer}
+.sn:hover{background:var(--accent-wash)}
+.sn.is-said{background:var(--gold-500);color:#1b1408;font-weight:600;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold-500) 45%,transparent);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tles__p.is-spoken{background:color-mix(in srgb,var(--accent-wash) 55%,transparent)}
+.tles__body{max-height:min(62vh,560px);overflow-y:auto;scrollbar-width:thin;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.tles__body{scroll-behavior:auto}}
+html[dir='rtl'] .sn.is-said{font-weight:700}

@@ -39,6 +39,8 @@ interface PlayerApi {
   showText: boolean;
   /** the part number currently spoken, 1-based, or null */
   currentPart: number | null;
+  /** true when a "section" run reached its end: nothing more will play */
+  sectionEnded: boolean;
 
   playChapter(chapterId: string, opts?: { from?: number; mode?: PlayMode; lessonId?: string | null }): Promise<void>;
   playLesson(chapterId: string, lessonId: string): Promise<void>;
@@ -80,6 +82,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [sectionEnded, setSectionEnded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -168,11 +171,13 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const indexRef = useRef(0);
   const langRef = useRef(lang);
   const autoNextRef = useRef(autoNext);
+  const modeRef = useRef<PlayMode>(mode);
   useEffect(() => { chapterRef.current = chapter; }, [chapter]);
   useEffect(() => { queueRef.current = queue; }, [queue]);
   useEffect(() => { indexRef.current = index; }, [index]);
   useEffect(() => { langRef.current = lang; }, [lang]);
   useEffect(() => { autoNextRef.current = autoNext; }, [autoNext]);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
 
   /* ---------- queue driving ---------- */
   const load = useCallback((q: QueueItem[], i: number, autoplay: boolean, seekTo = 0) => {
@@ -184,6 +189,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     setTime(seekTo);
     setDuration(item.part.dur);
     setError(null);
+    setSectionEnded(false);
     setLoading(true);
     a.src = partUrl(item.part);
     a.playbackRate = rate;
@@ -198,7 +204,11 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [rate, volume]);
 
-  /** move by `dir` parts; at the end either continue the chapter or stop */
+  /** move by `dir` parts; at the end either continue the chapter or stop.
+   *
+   *  In "section" mode the queue is exactly the section: when it ends we STOP,
+   *  we never slide into the next lesson. Only "book" mode chains on, and only
+   *  when the listener asked for it (autoNext). */
   const advance = useCallback((dir: 1 | -1, fromEnd = false) => {
     const q = queueRef.current;
     const i = indexRef.current;
@@ -207,8 +217,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       load(q, target, true);
       return;
     }
-    if (fromEnd && autoNextRef.current) {
-      // the queue ended: continue with the next part of the whole chapter
+    const sectionOnly = modeRef.current === 'section';
+    if (fromEnd && autoNextRef.current && !sectionOnly) {
+      // the book goes on: continue with the next part of the chapter
       const ch = chapterRef.current;
       if (ch) {
         const last = q[q.length - 1];
@@ -220,6 +231,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const a = el.current;
     a?.pause();
     setPlaying(false);
+    if (fromEnd && sectionOnly) setSectionEnded(true);
   }, [load]);
 
   /* ---------- public API ---------- */
@@ -230,6 +242,12 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const m = manifest ?? await getAudioManifest();
     const ch = chapterAudio(m, lang, chapterId);
     if (!ch || !ch.parts.length) { setError('noaudio'); return; }
+    // the requested mode must be in place before the first track is loaded,
+    // otherwise the end-of-track rule uses the previous mode
+    const wanted: PlayMode = opts?.mode ?? modeRef.current;
+    setModeState(wanted);
+    store.setListenPrefs({ mode: wanted });
+    modeRef.current = wanted;
     const prefs = store.getListenPrefs();
     const pos = prefs.resume ? store.getListenPos(lang) : null;
     // no explicit starting part: pick up where the listener stopped
@@ -237,7 +255,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     if (startAt == null && pos && pos.chapterId === chapterId) startAt = pos.part;
     if (startAt == null) startAt = 1;
     const idx = Math.max(0, ch.parts.findIndex(p => p.n === startAt));
-    const q: QueueItem[] = ch.parts.slice(idx).map(p => ({ part: p, lessonId: opts?.lessonId ?? null }));
+    // "section" started from the chapter button = this track only
+    const rest = wanted === 'section' ? ch.parts.slice(idx, idx + 1) : ch.parts.slice(idx);
+    const q: QueueItem[] = rest.map(p => ({ part: p, lessonId: opts?.lessonId ?? null }));
     setChapter(ch);
     chapterRef.current = ch;
     // an explicitly requested part always starts at once; a resumed one at its saved second
@@ -247,6 +267,10 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   }, [manifest, lang, load]);
 
   const playLesson = useCallback(async (chapterId: string, lessonId: string) => {
+    // reading a single lesson is by definition the "section" mode
+    setModeState('section');
+    store.setListenPrefs({ mode: 'section' });
+    modeRef.current = 'section';
     const m = manifest ?? await getAudioManifest();
     const ch = chapterAudio(m, lang, chapterId);
     if (!ch) { setError('noaudio'); return; }
@@ -378,10 +402,11 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     manifest, ready, chapter, current: queue[index] ?? null, queue, playing, loading, error,
     time, duration, rate, volume, mode, autoNext, showText,
     currentPart: queue[index]?.part.n ?? null,
+    sectionEnded,
     playChapter, playLesson, toggle, pause, resume, stop, next, prev, seek, seekPart, skip,
     setRate, setVolume, setMode, setAutoNext, setShowText, partForBlock,
   }), [manifest, ready, chapter, queue, index, playing, loading, error, time, duration, rate,
-    volume, mode, autoNext, showText, playChapter, playLesson, toggle, pause, resume, stop, next,
+    volume, mode, autoNext, showText, sectionEnded, playChapter, playLesson, toggle, pause, resume, stop, next,
     prev, seek, seekPart, skip, setRate, setVolume, setMode, setAutoNext, setShowText, partForBlock]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

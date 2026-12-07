@@ -11,7 +11,10 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../lib/app-context';
 import { usePlayer } from '../lib/player-context';
 import { useContent, useLessonBody } from '../lib/content';
-import { getAudioManifest, chapterAudio, clockTime, spokenMinutes, type ChapterAudio } from '../lib/audio';
+import {
+  getAudioManifest, chapterAudio, clockTime, spokenMinutes, sentenceAt,
+  type ChapterAudio, type SentenceSync,
+} from '../lib/audio';
 import { formatNumber } from '../lib/i18n';
 import {
   IconArrowBack, IconPause, IconPlay, IconStop, IconArrow, IconSpeaker, IconVolume, IconClose,
@@ -33,6 +36,7 @@ export default function Listen() {
   const [sleep, setSleep] = useState(0);        // minutes, 0 = off
   const [sleepLeft, setSleepLeft] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [follow, setFollow] = useState(true);   // défilement automatique sur la phrase
   const listRef = useRef<HTMLDivElement | null>(null);
 
   /* ---------- sleep timer ---------- */
@@ -107,6 +111,31 @@ export default function Listen() {
     return content[lang].chapters.find(c => c.id === chapterId) ?? null;
   }, [content, lang, chapterId]);
 
+  /** la phrase prononcée en ce moment, et la leçon à laquelle elle appartient.
+   *  Quand la lecture vient du bouton « livre complet », aucune leçon n'est
+   *  déclarée : on la déduit de l'alignement de la piste en cours. */
+  const live = useMemo(() => {
+    if (!ch || p.chapter?.chapter !== chapterId || p.currentPart == null) return null;
+    const declared = p.current?.lessonId ?? null;
+    const candidates = declared
+      ? [declared]
+      : Object.keys(ch.sync ?? {}).filter(lid =>
+          (ch.lessons[lid] ?? []).includes(p.currentPart as number) || ch.sync?.[lid]);
+    for (const lid of candidates) {
+      const hit = sentenceAt(ch.sync?.[lid], p.currentPart, p.time);
+      if (hit) return { lessonId: lid, ...hit };
+    }
+    return null;
+  }, [ch, chapterId, p.chapter?.chapter, p.currentPart, p.current, p.time]);
+
+  // en mode texte, la leçon qui joue s'ouvre toute seule
+  useEffect(() => {
+    if (tab !== 'text') return;
+    const lid = p.current?.lessonId ?? live?.lessonId ?? null;
+    if (lid && openLesson !== lid) setOpenLesson(lid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, p.current?.lessonId, live?.lessonId]);
+
   const other = lang === 'ar' ? 'fr' : 'ar';
 
   if (!chapterId) {
@@ -126,6 +155,8 @@ export default function Listen() {
   const pct = p.duration ? Math.min(100, (p.time / p.duration) * 100) : 0;
   const here = p.chapter?.chapter === chapterId;
 
+
+
   return (
     <div className="page shell listen">
       <header className="listen__head">
@@ -143,9 +174,25 @@ export default function Listen() {
           <button role="tab" aria-selected={tab === 'text'} className={tab === 'text' ? 'is-on' : ''}
             onClick={() => setTab('text')}>{d.listen.tabText}</button>
         </div>
+
+        {tab === 'text' && (
+          <label className="listen__follow">
+            <input type="checkbox" checked={follow} onChange={e => setFollow(e.target.checked)} />
+            <span>{d.listen.follow}</span>
+          </label>
+        )}
       </header>
 
       {notice && <p className="listen__notice" role="status">{notice}</p>}
+      {p.sectionEnded && (
+        <p className="listen__notice" role="status">
+          {d.listen.sectionEnded}
+          <button className="listen__again" onClick={() => {
+            const lid = p.current?.lessonId;
+            if (lid) p.playLesson(chapterId, lid);
+          }}>{d.listen.replay}</button>
+        </p>
+      )}
 
       {/* ---------- transport ---------- */}
       <div className="tr">
@@ -264,6 +311,11 @@ export default function Listen() {
               onPlay={() => p.playLesson(chapterId, les.id)}
               parts={ch.lessons[les.id] ?? []}
               blockMap={ch.blocks[les.id] ?? {}}
+              sync={ch.sync?.[les.id]}
+              live={live && live.lessonId === les.id ? live : null}
+              follow={follow}
+              onSeekSentence={p.seek}
+              playing={here}
               lang={lang} d={d} />
           ))}
         </div>
@@ -294,7 +346,8 @@ function cumulative(ch: ChapterAudio, current: number | null): string {
 /* ---------- one lesson of the book, with the spoken blocks marked ---------- */
 
 function TextLesson({
-  lessonId, title, open, onToggle, activePart, onPlay, parts, blockMap, lang, d,
+  lessonId, title, open, onToggle, activePart, onPlay, parts, blockMap, sync, live, follow,
+  onSeekSentence, playing, lang, d,
 }: {
   lessonId: string;
   title: string;
@@ -304,27 +357,24 @@ function TextLesson({
   onPlay: () => void;
   parts: number[];
   blockMap: Record<string, number>;
+  sync?: Record<string, SentenceSync[]>;
+  live: { block: string; sentence: SentenceSync } | null;
+  follow: boolean;
+  onSeekSentence: (t: number) => void;
+  playing: boolean;
   lang: 'ar' | 'fr';
   d: ReturnType<typeof useApp>['d'];
 }) {
   const { body } = useLessonBody(lessonId);
   const blocks = body?.[lang]?.blocks ?? [];
-  const activeRef = useRef<HTMLParagraphElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const liveRef = useRef<HTMLSpanElement | null>(null);
 
-  // mark the first block that belongs to the part being spoken and scroll to it
-  const firstActive = useMemo(() => {
-    if (activePart == null) return -1;
-    for (const [idx, pn] of Object.entries(blockMap)) {
-      if (pn === activePart) return Number(idx);
-    }
-    return -1;
-  }, [blockMap, activePart]);
-
+  // la phrase prononcée est amenée au centre de la zone de lecture
   useEffect(() => {
-    if (open && activeRef.current) {
-      activeRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }
-  }, [open, firstActive]);
+    if (!follow || !open || !liveRef.current) return;
+    liveRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [follow, open, live?.sentence.s, live?.sentence.p, live?.block]);
 
   return (
     <section className={`tles${open ? ' is-open' : ''}`}>
@@ -333,9 +383,7 @@ function TextLesson({
           <span className="tles__chev" aria-hidden="true"><IconArrow size={13} /></span>
           <span className="tles__title">{title}</span>
           <span className="tles__parts num">
-            {parts.length > 0
-              ? `${d.listen.parts} ${parts.join(', ')}`
-              : d.listen.noAudio}
+            {parts.length > 0 ? `${d.listen.parts} ${parts.join(', ')}` : d.listen.noAudio}
           </span>
         </button>
         <button className="tles__play" onClick={onPlay} title={d.listen.section}>
@@ -344,33 +392,57 @@ function TextLesson({
       </div>
 
       {open && (
-        <div className="tles__body">
+        <div className="tles__body" ref={bodyRef}>
           {blocks.map((b, i) => {
             if (!('text' in b) || !b.text) return null;
-            const pn = blockMap[String(i)];
-            const on = activePart != null && pn === activePart;
-            const cls = on ? 'is-spoken' : pn ? 'has-audio' : '';
-            const ref = i === firstActive ? activeRef : undefined;
-            if (b.type === 'h3') return <h3 key={i} ref={ref as never} className={`tles__h ${cls}`}>{b.text}</h3>;
+            const bi = String(i);
+            const pn = blockMap[bi];
+            const rows = sync?.[bi];
+            const isLiveBlock = live?.block === bi;
+            const cls = `tles__p${isLiveBlock ? ' is-spoken' : ''}${pn ? ' has-audio' : ''}`;
+
+            if (b.type === 'h3') {
+              return <h3 key={i} className={`tles__h${isLiveBlock ? ' is-spoken' : ''}`}>{b.text}</h3>;
+            }
             if (b.type === 'table') {
               return (
-                <p key={i} ref={ref} className={`tles__p ${cls}`}>
+                <p key={i} className="tles__p">
                   {b.rows?.map(r => r.join(' · ')).join(' — ')}
                 </p>
               );
             }
-            return (
-              <p key={i} ref={ref} className={`tles__p ${cls}`} data-part={pn ?? undefined}>
-                {b.text}
-              </p>
-            );
+            // corps du texte : découpé en phrases cliquables dès qu'on connaît
+            // l'horodatage ; sinon affiché tel quel
+            if (!rows || !rows.length) {
+              return <p key={i} className={cls}>{b.text}</p>;
+            }
+            const pieces: React.ReactNode[] = [];
+            let cursor = 0;
+            rows.forEach((r, k) => {
+              if (r.s > cursor) pieces.push(<span key={`g${k}`}>{b.text.slice(cursor, r.s)}</span>);
+              const on = isLiveBlock && live?.sentence.s === r.s;
+              pieces.push(
+                <span
+                  key={`s${k}`}
+                  ref={on ? liveRef : undefined}
+                  className={`sn${on ? ' is-said' : ''}`}
+                  role="button"
+                  tabIndex={playing ? 0 : -1}
+                  title={d.listen.jumpSentence}
+                  onClick={() => onSeekSentence(r.t0)}
+                  onKeyDown={e => { if (e.key === 'Enter') onSeekSentence(r.t0); }}
+                >{b.text.slice(r.s, r.e)}</span>,
+              );
+              cursor = r.e;
+            });
+            if (cursor < b.text.length) pieces.push(<span key="tail">{b.text.slice(cursor)}</span>);
+            return <p key={i} className={cls}>{pieces}</p>;
           })}
         </div>
       )}
     </section>
   );
 }
-
 
 /* ---------- the whole library: ten chapters, both languages ---------- */
 
