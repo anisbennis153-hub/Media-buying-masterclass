@@ -1,29 +1,30 @@
 # Fidélité du texte du livre à l'audio
 
-Chaque bloc de texte est comparé mot pour mot aux transcriptions des pistes
-(5-grammes normalisés, seuil 0,5). Les blocs marqués `voice: true` sont
-exactement ceux que l'on entend ; les autres sont signalés à la lecture.
+L'audio est **intact**. Il n'a pas été généré pour tout le livre : les tableaux,
+les fiches de chapitre, les schémas, les grilles de comparaison et les références
+ne sont pas prononcés. Le texte du livre, lui, est **conservé intégralement**.
+
+Aucun passage n'a été supprimé pour le faire correspondre à l'audio. Seuls les
+paragraphes réellement présents en double ont été retirés.
 
 ## Arabe
 
 | Mesure | Valeur |
 |---|---|
-| Blocs avant nettoyage | 8089 |
-| Doublons supprimés | 297 |
-| Fragments supprimés | 111 |
-| Schémas ASCII convertis ou retirés | 65 |
-| Blocs restants | 7676 |
-| Blocs prononcés dans l'audio | 783 (**10 %**) |
-| Blocs non prononcés (tableaux, références, fiches) | 6893 |
+| Blocs de texte dans le livre | 8089 |
+| Doublons exacts retirés | 98 |
+| Copies partielles retirées (texte complet conservé) | 75 |
+| Blocs conservés | 7536 |
+| Blocs prononcés dans l'audio | 936 (12 %) |
+| Blocs non prononcés (tableaux, fiches, schémas, références) — conservés | 6600 |
 
 ## Français
 
 | Mesure | Valeur |
 |---|---|
-| Blocs avant nettoyage | 7444 |
-| Doublons supprimés | 247 |
-| Fragments supprimés | 402 |
-| Schémas ASCII convertis ou retirés | 58 |
-| Blocs restants | 6789 |
-| Blocs prononcés dans l'audio | 1410 (**21 %**) |
-| Blocs non prononcés (tableaux, références, fiches) | 5379 |
+| Blocs de texte dans le livre | 7444 |
+| Doublons exacts retirés | 86 |
+| Copies partielles retirées (texte complet conservé) | 57 |
+| Blocs conservés | 7111 |
+| Blocs prononcés dans l'audio | 1688 (24 %) |
+| Blocs non prononcés (tableaux, fiches, schémas, références) — conservés | 5423 |

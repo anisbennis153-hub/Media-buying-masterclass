@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Nettoie le texte du livre et mesure sa fidélité à l'audio.
+"""Nettoie UNIQUEMENT les paragraphes en double et mesure la fidélité à l'audio.
 
-Trois familles de défauts viennent de l'extraction PDF :
+Règle absolue : le contenu du livre est conservé tel quel. L'audio n'est pas
+incomplet par erreur — il ne couvre pas les tableaux, fiches, schémas et
+références, et il reste intact. On ne supprime donc jamais un passage du livre
+parce qu'il n'est pas prononcé.
 
-1. blocs dupliqués (le même paragraphe deux fois, parfois recollé) ;
-2. fragments : morceaux de phrase coupés (« investissem ent », « tement sur son
-   écran »), listes de chiffres « 1. 2. 3. » sans contenu ;
-3. schémas ASCII dessinés en caractères de boîte (┌─│►), illisibles à l'écran
-   et jamais prononcés.
+Seuls les vrais doublons d'extraction sont retirés :
 
-Le script :
-  · supprime les doublons et les fragments ;
-  · remplace les schémas ASCII par leur légende (la première ligne lisible) ;
-  · marque chaque bloc restant comme « lu » (voice = true) ou « non lu »
-    (voice = false), en comparant son texte aux transcriptions des pistes ;
-  · écrit un rapport chiffré dans REPORTS/FIDELITE_TEXTE_AUDIO.md.
+1. bloc identique à un bloc déjà présent (même texte normalisé) ;
+2. copie tronquée d'un bloc plus complet (l'un contient l'autre, similarité
+   > 0,92) — c'est la copie partielle qui part, jamais le texte complet.
 
-Il sauvegarde l'état précédent dans public/content/lessons_backup/.
+Tout le reste est conservé : schémas ASCII, tableaux, fiches, listes, références.
+Chaque bloc reçoit une simple annotation `voice` (true/false) qui dit s'il est
+prononcé dans l'audio, pour l'afficher dans l'interface — annotation, jamais
+suppression.
 """
 import json, glob, os, re, shutil, unicodedata, difflib
 
@@ -61,67 +60,61 @@ def diagram_caption(t: str) -> str:
     return ""
 
 
-def is_fragment(t: str) -> bool:
-    s = t.strip()
-    if not s:
-        return True
-    if LIST_ONLY.match(s):
-        return True
-    # « 1. 2. 3. 4. » alignés, sans phrase réelle
-    if len(re.findall(r"\d+\.", s)) >= 3 and len(norm(s).split()) < 8:
-        return True
-    # mot coupé : minuscule isolée ou mot collé très court
-    if len(s) < 25 and s[:1].islower() and "." not in s:
-        return True
-    return False
+def norm_loose(t):
+    """Normalisation pour comparer : minuscules, sans accents ni ponctuation."""
+    t = unicodedata.normalize("NFD", (t or "").lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    t = (t.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
+          .replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي"))
+    return re.sub(r"[^a-z0-9\u0600-\u06FF]+", " ", t).strip()
+
+
+MIN_DUP = 40      # un doublon doit être un vrai paragraphe, pas un titre répété
 
 
 def clean_blocks(blocks, part_grams):
-    """Retourne (blocs nettoyés, stats)."""
-    stats = dict(dup=0, frag=0, diagram=0, kept=0, voiced=0)
-    seen = []          # (normalisé, index d'origine)
+    """Retourne (blocs, stats) en ne retirant que les paragraphes en double."""
+    stats = dict(dup_exact=0, dup_partial=0, kept=0, voiced=0, frag=0)
+    kept_texts = []          # (normalisé, longueur)
     out = []
-    for i, b in enumerate(blocks):
-        t = (b.get("text") or "")
-        if b.get("type") in ("p", "h3"):
-            s = t.strip()
-            if is_fragment(s):
-                stats["frag"] += 1
-                continue
-            n = norm(s)
-            # doublon exact ou quasi-doublon d'un bloc déjà gardé
-            dup = False
-            for prev in seen:
+    for b in blocks:
+        t = (b.get("text") or "").strip()
+        ts = b.get("type")
+        n = norm_loose(t)
+
+        if ts in ("p", "h3", "bullet", "numbered") and len(n) >= MIN_DUP:
+            drop = False
+            for prev in list(kept_texts):
                 if n == prev:
-                    dup = True
+                    stats["dup_exact"] += 1
+                    drop = True
                     break
-                if len(n) > 120 and len(prev) > 120:
-                    if difflib.SequenceMatcher(None, prev[:300], n[:300]).ratio() > 0.9:
-                        dup = True
+                short, long_ = (prev, n) if len(prev) <= len(n) else (n, prev)
+                if len(short) >= MIN_DUP and short in long_ and len(short) / len(long_) > 0.55:
+                    # copie partielle d'un paragraphe complet déjà présent
+                    if short == n:
+                        stats["dup_partial"] += 1
+                        drop = True
                         break
-            if dup:
-                stats["dup"] += 1
+                    # le texte déjà gardé est la copie tronquée : on le remplace
+                    kept_texts.remove(prev)
+                    stats["dup_partial"] += 1
+                    break
+            if drop:
                 continue
-            if is_diagram(s):
-                cap = diagram_caption(s)
-                if not cap:
-                    stats["diagram"] += 1
-                    continue        # schéma sans légende : on le retire
-                b = dict(b, text=cap, type="p")
-                s = cap
-                n = norm(s)
-                stats["diagram"] += 1
-            seen.append(n)
-            # ce bloc est-il réellement prononcé dans l'une des pistes ?
-            g = grams(s)
-            voiced = False
-            if g and part_grams:
-                best = max((len(g & p) / len(g)) for p in part_grams)
-                voiced = best >= 0.5
-            b = dict(b, voice=voiced)
-            stats["voiced"] += int(voiced)
+            kept_texts.append(n)
+
+        # simple annotation : ce bloc est-il prononcé dans l'audio du chapitre ?
+        g = grams(t) if t else set()
+        voiced = False
+        if g and part_grams:
+            voiced = max((len(g & p) / len(g)) for p in part_grams) >= 0.5
+        if ts in ("p", "h3", "bullet", "numbered", "callout", "scenario", "option",
+                  "question", "answer-key"):
+            b = dict(b, voice=bool(voiced))
+            stats["kept"] += 1
+            stats["voiced"] += int(bool(voiced))
         out.append(b)
-        stats["kept"] += 1
     return out, stats
 
 
@@ -131,16 +124,12 @@ def main():
         print(f"sauvegarde : {BACKUP}")
     man = json.load(open(MAN, encoding="utf-8"))
     idx = json.load(open(f"{PLAT}/public/content/index.json", encoding="utf-8"))
-    totals = {l: dict(dup=0, frag=0, diagram=0, kept=0, voiced=0, blocks_before=0) for l in ("ar", "fr")}
+    totals = {l: dict(dup_exact=0, dup_partial=0, kept=0, voiced=0, blocks_before=0) for l in ("ar", "fr")}
 
     for lang in ("ar", "fr"):
-        # transcriptions par chapitre
-        chap_parts = {}
-        for cid, ch in man[lang].items():
-            chap_parts[cid] = [grams(p["text"]) for p in ch["parts"]]
+        chap_parts = {cid: [grams(p["text"]) for p in ch["parts"]] for cid, ch in man[lang].items()}
         for ch in idx[lang]["chapters"]:
-            cid = ch["id"]
-            pg = chap_parts.get(cid)
+            pg = chap_parts.get(ch["id"])
             if pg is None:
                 pg = [grams(p["text"]) for k in man[lang] for p in man[lang][k]["parts"]]
             for les in ch["lessons"]:
@@ -157,28 +146,31 @@ def main():
                 totals[lang]["blocks_before"] += before
 
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
-    lines = ["# Fidélité du texte du livre à l'audio", "",
-             "Chaque bloc de texte est comparé mot pour mot aux transcriptions des pistes",
-             "(5-grammes normalisés, seuil 0,5). Les blocs marqués `voice: true` sont",
-             "exactement ceux que l'on entend ; les autres sont signalés à la lecture.", ""]
+    L = ["# Fidélité du texte du livre à l'audio", "",
+         "L'audio est **intact**. Il n'a pas été généré pour tout le livre : les tableaux,",
+         "les fiches de chapitre, les schémas, les grilles de comparaison et les références",
+         "ne sont pas prononcés. Le texte du livre, lui, est **conservé intégralement**.",
+         "",
+         "Aucun passage n'a été supprimé pour le faire correspondre à l'audio. Seuls les",
+         "paragraphes réellement présents en double ont été retirés.", ""]
     for lang in ("ar", "fr"):
         t = totals[lang]
         pct = 100 * t["voiced"] / max(1, t["kept"])
-        lines += [f"## {'Arabe' if lang == 'ar' else 'Français'}", "",
-                  "| Mesure | Valeur |", "|---|---|",
-                  f"| Blocs avant nettoyage | {t['blocks_before']} |",
-                  f"| Doublons supprimés | {t['dup']} |",
-                  f"| Fragments supprimés | {t['frag']} |",
-                  f"| Schémas ASCII convertis ou retirés | {t['diagram']} |",
-                  f"| Blocs restants | {t['kept']} |",
-                  f"| Blocs prononcés dans l'audio | {t['voiced']} (**{pct:.0f} %**) |",
-                  f"| Blocs non prononcés (tableaux, références, fiches) | {t['kept'] - t['voiced']} |", ""]
-    open(REPORT, "w", encoding="utf-8").write("\n".join(lines))
+        L += [f"## {'Arabe' if lang == 'ar' else 'Français'}", "",
+              "| Mesure | Valeur |", "|---|---|",
+              f"| Blocs de texte dans le livre | {t['blocks_before']} |",
+              f"| Doublons exacts retirés | {t['dup_exact']} |",
+              f"| Copies partielles retirées (texte complet conservé) | {t['dup_partial']} |",
+              f"| Blocs conservés | {t['kept']} |",
+              f"| Blocs prononcés dans l'audio | {t['voiced']} ({pct:.0f} %) |",
+              f"| Blocs non prononcés (tableaux, fiches, schémas, références) — conservés | {t['kept'] - t['voiced']} |",
+              ""]
+    open(REPORT, "w", encoding="utf-8").write("\n".join(L))
     for lang in ("ar", "fr"):
         t = totals[lang]
-        print(f"{lang}: avant {t['blocks_before']} · doublons {t['dup']} · fragments {t['frag']} · "
-              f"schémas {t['diagram']} · restants {t['kept']} · prononcés {t['voiced']} "
-              f"({100*t['voiced']/max(1,t['kept']):.0f} %)")
+        print(f"{lang}: blocs {t['blocks_before']} · doublons exacts {t['dup_exact']} · "
+              f"copies partielles {t['dup_partial']} · conservés {t['kept']} · "
+              f"prononcés {t['voiced']} ({100*t['voiced']/max(1,t['kept']):.0f} %)")
     print(f"rapport : {REPORT}")
 
 

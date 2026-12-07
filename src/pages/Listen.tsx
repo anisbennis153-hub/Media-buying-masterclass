@@ -37,7 +37,7 @@ export default function Listen() {
   const [sleepLeft, setSleepLeft] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [follow, setFollow] = useState(true);   // défilement automatique sur la phrase
-  const [onlyVoice, setOnlyVoice] = useState(true); // masquer ce qui n'est pas enregistré
+  const [onlyVoice, setOnlyVoice] = useState(false); // le livre s'affiche en entier par défaut
   const listRef = useRef<HTMLDivElement | null>(null);
 
   /* ---------- sleep timer ---------- */
