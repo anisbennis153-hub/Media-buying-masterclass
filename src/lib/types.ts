@@ -4,8 +4,10 @@ export type Block =
   | { type: 'p' | 'h3' | 'bullet' | 'numbered' | 'option' | 'question' | 'scenario'
       | 'callout' | 'answer-key' | 'figure' | 'table-caption' | 'divider'
       | 'label' | 'sources' | 'exercise-heading' | 'summary-heading' | 'takeaway-heading'
-      | 'sources-label'; text: string; page?: number; figureId?: string }
-  | { type: 'table'; text: string; page?: number; header: string[] | null; rows: string[][]; ncols: number; figureId?: string };
+      | 'sources-label'; text: string; page?: number; figureId?: string;
+      /** false when the block is not part of the recorded audiobook */
+      voice?: boolean }
+  | { type: 'table'; text: string; page?: number; header: string[] | null; rows: string[][]; ncols: number; figureId?: string; voice?: boolean };
 
 export interface Figure { id: string; page: number; file: string; jpg: string; w: number; h: number; kb: number }
 

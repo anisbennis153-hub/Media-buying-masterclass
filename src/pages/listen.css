@@ -140,3 +140,13 @@ html[dir='rtl'] .listen__keys{letter-spacing:0}
 .tles__body{max-height:min(62vh,560px);overflow-y:auto;scrollbar-width:thin;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){.tles__body{scroll-behavior:auto}}
 html[dir='rtl'] .sn.is-said{font-weight:700}
+
+/* ---------- blocs non enregistrés ---------- */
+.listen__tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:10px}
+.listen__hint{flex-basis:100%;font-size:11px;color:var(--text-faint);line-height:1.6;max-width:70ch}
+.tles__p.is-unvoiced,.tles__h.is-unvoiced{opacity:.62}
+.tles__nv{display:inline-block;margin-inline-start:8px;font-size:9.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:999px;
+  background:var(--bg-sunken);color:var(--text-faint);border:1px solid var(--surface-line);
+  vertical-align:middle}
+html[dir='rtl'] .tles__nv{letter-spacing:0;text-transform:none;font-size:10px}

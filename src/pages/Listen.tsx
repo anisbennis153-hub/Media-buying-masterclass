@@ -37,6 +37,7 @@ export default function Listen() {
   const [sleepLeft, setSleepLeft] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [follow, setFollow] = useState(true);   // défilement automatique sur la phrase
+  const [onlyVoice, setOnlyVoice] = useState(true); // masquer ce qui n'est pas enregistré
   const listRef = useRef<HTMLDivElement | null>(null);
 
   /* ---------- sleep timer ---------- */
@@ -176,10 +177,17 @@ export default function Listen() {
         </div>
 
         {tab === 'text' && (
-          <label className="listen__follow">
-            <input type="checkbox" checked={follow} onChange={e => setFollow(e.target.checked)} />
-            <span>{d.listen.follow}</span>
-          </label>
+          <div className="listen__tools">
+            <label className="listen__follow">
+              <input type="checkbox" checked={follow} onChange={e => setFollow(e.target.checked)} />
+              <span>{d.listen.follow}</span>
+            </label>
+            <label className="listen__follow">
+              <input type="checkbox" checked={onlyVoice} onChange={e => setOnlyVoice(e.target.checked)} />
+              <span>{d.listen.onlyRecorded}</span>
+            </label>
+            <p className="listen__hint">{d.listen.recordedHint}</p>
+          </div>
         )}
       </header>
 
@@ -314,6 +322,7 @@ export default function Listen() {
               sync={ch.sync?.[les.id]}
               live={live && live.lessonId === les.id ? live : null}
               follow={follow}
+              onlyVoice={onlyVoice}
               onSeekSentence={p.seek}
               playing={here}
               lang={lang} d={d} />
@@ -347,7 +356,7 @@ function cumulative(ch: ChapterAudio, current: number | null): string {
 
 function TextLesson({
   lessonId, title, open, onToggle, activePart, onPlay, parts, blockMap, sync, live, follow,
-  onSeekSentence, playing, lang, d,
+  onlyVoice, onSeekSentence, playing, lang, d,
 }: {
   lessonId: string;
   title: string;
@@ -360,6 +369,7 @@ function TextLesson({
   sync?: Record<string, SentenceSync[]>;
   live: { block: string; sentence: SentenceSync } | null;
   follow: boolean;
+  onlyVoice: boolean;
   onSeekSentence: (t: number) => void;
   playing: boolean;
   lang: 'ar' | 'fr';
@@ -399,10 +409,14 @@ function TextLesson({
             const pn = blockMap[bi];
             const rows = sync?.[bi];
             const isLiveBlock = live?.block === bi;
-            const cls = `tles__p${isLiveBlock ? ' is-spoken' : ''}${pn ? ' has-audio' : ''}`;
+            const voiced = b.voice !== false;
+            if (onlyVoice && !voiced) return null;
+            const cls = `tles__p${isLiveBlock ? ' is-spoken' : ''}${pn ? ' has-audio' : ''}${voiced ? '' : ' is-unvoiced'}`;
 
             if (b.type === 'h3') {
-              return <h3 key={i} className={`tles__h${isLiveBlock ? ' is-spoken' : ''}`}>{b.text}</h3>;
+              return <h3 key={i} className={`tles__h${isLiveBlock ? ' is-spoken' : ''}${voiced ? '' : ' is-unvoiced'}`}>
+                {b.text}{!voiced && <span className="tles__nv">{d.listen.notRecorded}</span>}
+              </h3>;
             }
             if (b.type === 'table') {
               return (
@@ -414,7 +428,9 @@ function TextLesson({
             // corps du texte : découpé en phrases cliquables dès qu'on connaît
             // l'horodatage ; sinon affiché tel quel
             if (!rows || !rows.length) {
-              return <p key={i} className={cls}>{b.text}</p>;
+              return <p key={i} className={cls}>
+                {b.text}{!voiced && <span className="tles__nv">{d.listen.notRecorded}</span>}
+              </p>;
             }
             const pieces: React.ReactNode[] = [];
             let cursor = 0;

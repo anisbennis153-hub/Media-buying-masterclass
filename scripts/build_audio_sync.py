@@ -108,6 +108,10 @@ def align_lesson(blocks, parts):
         text = (block.get("text") or "").strip()
         if len(text) < 25:
             continue
+        # seuls les blocs réellement prononcés sont alignés : les tableaux, fiches
+        # et références ne font pas partie du livre audio
+        if block.get("voice") is False:
+            continue
         cand = []
         for (ps, part) in parts:
             for si, s in enumerate(ps):
